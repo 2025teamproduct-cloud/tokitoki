@@ -222,3 +222,12 @@ document.addEventListener('keydown', (event) => {
         }
     }
 });
+
+/* -------------------------------------- */
+/* 解説リンクは別タブで開く */
+/* -------------------------------------- */
+
+document.querySelectorAll('.explanation-item a').forEach((link) => {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+});
