@@ -7,6 +7,10 @@
 
 	const trainingButton = document.querySelector('#taskbar-app-training');
 	const mailButton = document.querySelector('#taskbar-app-mail');
+	const mailNotification = document.querySelector('#mail-notification');
+	const mailMenuItem = startMenu
+		? startMenu.querySelector('.start-menu-item[data-action="mail"]')
+		: null;
 
 	if (!startButton || !startMenu) {
 		return;
@@ -15,6 +19,35 @@
 	const NOTE_DEFAULT = 'SECURITY TRAINING';
 	const NOTE_UNAVAILABLE = 'このアプリは現在利用できません';
 	const NOTE_DURATION = 2000;
+	const NOTE_MAIL_NOT_RECEIVED = 'メールはまだ届いていません';
+	let hasReceivedMail = Boolean(
+		mailNotification && mailNotification.classList.contains('is-visible')
+	);
+
+	function syncMailAvailability() {
+
+		if (!mailMenuItem) {
+			return;
+		}
+
+		if (mailNotification && mailNotification.classList.contains('is-visible')) {
+			hasReceivedMail = true;
+		}
+
+		mailMenuItem.disabled = !hasReceivedMail;
+
+	}
+
+	syncMailAvailability();
+
+	if (mailNotification) {
+
+		new MutationObserver(syncMailAvailability).observe(mailNotification, {
+			attributes: true,
+			attributeFilter: ['class']
+		});
+
+	}
 
 
 	/* -------------------------------------- */
@@ -192,6 +225,14 @@
 		item.addEventListener('click', () => {
 
 			const action = item.dataset.action;
+
+			if (action === 'mail' && !hasReceivedMail) {
+
+				showNote(NOTE_MAIL_NOT_RECEIVED);
+
+				return;
+
+			}
 
 			if (action === 'mail' && hasMailWindow()) {
 

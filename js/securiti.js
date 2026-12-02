@@ -43,6 +43,8 @@ if (mailNotification) {
 
 const mailWindow = document.querySelector('#mail-window');
 const windowOverlay = document.querySelector('#window-overlay');
+const mailIcon = document.querySelector('.mail-icon');
+const desktopMailIcon = mailIcon?.closest('.desktopIcon-low-item');
 
 const closeMailWindow =
 	document.querySelector('#close-mail-window');
@@ -53,6 +55,12 @@ const minimizeBtn =
 const maximizeBtn =
 	document.querySelector('#maximize-btn');
 
+function openMail() {
+	mailWindow.classList.add('is-open');
+	windowOverlay.classList.add('is-open');
+	mailWindow.setAttribute('aria-hidden', 'false');
+}
+
 
 /* -------------------------------------- */
 /* メール通知をクリック */
@@ -60,16 +68,21 @@ const maximizeBtn =
 
 if (mailNotification) {
 	mailNotification.addEventListener('click', () => {
+		openMail();
+	});
+}
 
-		mailWindow.classList.add('is-open');
+if (desktopMailIcon) {
+	desktopMailIcon.setAttribute('role', 'button');
+	desktopMailIcon.setAttribute('tabindex', '0');
+	desktopMailIcon.setAttribute('aria-label', 'メールを開く');
 
-		windowOverlay.classList.add('is-open');
-
-		mailWindow.setAttribute(
-			'aria-hidden',
-			'false'
-		);
-
+	desktopMailIcon.addEventListener('click', openMail);
+	desktopMailIcon.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			openMail();
+		}
 	});
 }
 
@@ -175,45 +188,47 @@ const virusNotificationClose =
 /* インストールボタンをクリック */
 /* -------------------------------------- */
 
-downloadBtn.addEventListener('click', () => {
+if (downloadBtn) {
+	downloadBtn.addEventListener('click', () => {
 
-	/* ボタンを一度押したら無効化 */
+		/* ボタンを一度押したら無効化 */
 
-	downloadBtn.disabled = true;
+		downloadBtn.disabled = true;
 
-	downloadBtn.textContent = 'インストール中...';
-
-
-	/* メールウィンドウを閉じる */
-
-	closeMail();
+		downloadBtn.textContent = 'インストール中...';
 
 
-	/* メール通知も消す */
+		/* メールウィンドウを閉じる */
 
-	if (mailNotification) {
-		mailNotification.classList.remove('is-visible');
-	}
+		closeMail();
 
 
-	/* インストール中表示 */
+		/* メール通知も消す */
 
-	installStatus.classList.add('is-visible');
+		if (mailNotification) {
+			mailNotification.classList.remove('is-visible');
+		}
 
 
-	/* -------------------------------------- */
-	/* 10秒後にウイルス検出 */
-	/* -------------------------------------- */
+		/* インストール中表示 */
 
-	setTimeout(() => {
+		installStatus.classList.add('is-visible');
 
-		installStatus.classList.remove('is-visible');
 
-		virusNotification.classList.add('is-visible');
+		/* -------------------------------------- */
+		/* 10秒後にウイルス検出 */
+		/* -------------------------------------- */
 
-	}, 6000);
+		setTimeout(() => {
 
-});
+			installStatus.classList.remove('is-visible');
+
+			virusNotification.classList.add('is-visible');
+
+		}, 6000);
+
+	});
+}
 
 /* ====================================== */
 /* ウイルス検出通知の× */

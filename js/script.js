@@ -31,7 +31,7 @@ if (mailNotification) {
 		if (mailTime) {
 			mailTime.textContent = formatJapanTime(notificationTime);
 		}
-	}, 10000);
+	}, 180000);
 }
 
 

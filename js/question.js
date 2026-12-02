@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const finalMessage = document.querySelector('#final-message');
     const supportAi = document.querySelector('#support-ai');
     const pageTransition = document.querySelector('#page-transition');
+    const desktopIcons = document.querySelector('.desktop-icons');
     const imagePreview = document.querySelector('#image-preview');
     const imagePreviewContent = imagePreview?.querySelector('.image-preview-content');
     const imagePreviewClose = imagePreview?.querySelector('.image-preview-close');
@@ -43,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         2: ['かぎあな', 'カギアナ'],
         3: ['きょか', 'キョカ'],
         4: ['ほぞん', 'ホゾン'],
-        5: ['142'],
+        5: ['106358'],
     };
 
     // 入力値の正規化
@@ -117,6 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
             stage.classList.remove('has-active');
         }
 
+        // フォルダーアイコンをオーバーレイより前面に出し、問題切り替えを可能にする
+        if (desktopIcons) {
+            desktopIcons.style.zIndex = '20';
+        }
+
         folderButtons.forEach((button) => {
             button.classList.remove('is-active');
             button.setAttribute('aria-pressed', 'false');
@@ -140,6 +146,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // 最終コード入力ダイアログを閉じる
         if (finalDialog) {
             finalDialog.hidden = true;
+        }
+        if (desktopIcons) {
+            desktopIcons.style.zIndex = '';
         }
 
         // 揺れ・赤い明滅(CSS側で処理)
@@ -263,6 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // 最終コード入力ダイアログが開いていれば閉じる
         if (finalDialog) {
             finalDialog.hidden = true;
+        }
+        if (desktopIcons) {
+            desktopIcons.style.zIndex = '';
         }
 
         cards.forEach((card) => {
@@ -438,6 +450,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    /* 問題カードの×で画面を閉じる */
+    cards.forEach((card) => {
+        const closeButton = card.querySelector('.window-close');
+        if (!closeButton) {
+            return;
+        }
+
+        closeButton.setAttribute('role', 'button');
+        closeButton.setAttribute('tabindex', '0');
+        closeButton.setAttribute('aria-label', '問題を閉じる');
+
+        const closeQuestion = () => {
+            card.classList.remove('active');
+            card.setAttribute('aria-hidden', 'true');
+
+            folderButtons.forEach((button) => {
+                button.classList.remove('is-active');
+                button.setAttribute('aria-pressed', 'false');
+            });
+
+            if (stage) {
+                stage.classList.remove('has-active');
+            }
+        };
+
+        closeButton.addEventListener('click', closeQuestion);
+        closeButton.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                closeQuestion();
+            }
+        });
+    });
+
 
     /* 問題画像の拡大表示 */
 
@@ -580,6 +626,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (finalClose) {
         finalClose.addEventListener('click', () => {
             finalDialog.hidden = true;
+            if (desktopIcons) {
+                desktopIcons.style.zIndex = '';
+            }
         });
     }
 

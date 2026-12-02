@@ -334,6 +334,16 @@
     border-color: #a9d6e6;
 }
 
+.start-menu-item:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.start-menu-item:disabled:hover {
+    background: transparent;
+    border-color: transparent;
+}
+
 .start-menu-item:active {
     background: #c9e8f3;
 }
