@@ -799,6 +799,25 @@ body::after {
     border-bottom: 1px solid #e8e8e8;
 }
 
+/* 解説リストの先頭に置く枠 */
+.explanation-intro {
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border: 1px solid #9bb7c7;
+    background: #f3f8fb;
+}
+
+.explanation-intro h3 {
+    margin: 0 0 5px;
+    color: #174d70;
+    font-size: 14px;
+}
+
+.explanation-intro p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
 .explanation-item h3 {
     margin: 0 0 5px;
     color: #174d70;
