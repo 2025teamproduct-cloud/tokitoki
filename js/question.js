@@ -1,6 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     const STORAGE_KEY = 'security-quiz-session';
 
+    /* AIヒント設定 */
+    const HINT_STORAGE_KEY = 'security-quiz-hint-start';
+    const HINT_DELAY = 2 * 60 * 1000; // 2分(テスト時は 10 * 1000 などに変更)
+    const ANALYZING_TEXT = 'AIが問題を解析しています';
+    const HINT_READY_TEXT = '解析が完了しました。ヒントを表示します。';
+
     const cards = Array.from(document.querySelectorAll('.question-card'));
     const folderButtons = Array.from(document.querySelectorAll('.folder-item'));
     const stage = document.querySelector('.question-stage');
@@ -248,6 +254,108 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     /* ====================================== */
+    /* AIヒント(2分後に解放 → 画像クリックで表示) */
+    /* ====================================== */
+
+    function loadHintStarts() {
+        try {
+            return JSON.parse(sessionStorage.getItem(HINT_STORAGE_KEY) || '{}');
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveHintStarts(starts) {
+        sessionStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(starts));
+    }
+
+    // その問題を初めて開いた時刻を記録(2回目以降は上書きしない)
+    function startHintTimer(index) {
+        const starts = loadHintStarts();
+
+        if (!starts[index]) {
+            starts[index] = Date.now();
+            saveHintStarts(starts);
+        }
+    }
+
+    // ヒントを表示/非表示にする(解析完了後のみ)
+    function toggleHint(card) {
+        const assistant = card.querySelector('.assistant');
+        const hint = card.querySelector('.assistant-hint');
+
+        if (!assistant || !hint || !assistant.classList.contains('is-ready')) {
+            return;
+        }
+
+        hint.hidden = !hint.hidden;
+    }
+
+    // 2分経過していたら「解析完了」状態にする
+    function updateHintState(card) {
+        const assistant = card.querySelector('.assistant');
+
+        if (!assistant || assistant.classList.contains('is-ready')) {
+            return;
+        }
+
+        const start = loadHintStarts()[Number(card.dataset.index)];
+
+        if (!start || Date.now() - start < HINT_DELAY) {
+            return;
+        }
+
+        const dialog = assistant.querySelector('.assistant-dialog');
+        const image = assistant.querySelector('img');
+
+        if (dialog) {
+            dialog.textContent = HINT_READY_TEXT;
+        }
+
+        assistant.classList.add('is-ready');
+        assistant.setAttribute('aria-hidden', 'false');
+
+        if (image) {
+            image.setAttribute('role', 'button');
+            image.setAttribute('tabindex', '0');
+            image.setAttribute('aria-label', 'ヒントを表示');
+        }
+    }
+
+    // 各カードにヒント表示欄とクリック処理を用意する
+    cards.forEach((card) => {
+        const assistant = card.querySelector('.assistant');
+        const image = assistant?.querySelector('img');
+        const dialog = assistant?.querySelector('.assistant-dialog');
+
+        if (!assistant || !image) {
+            return;
+        }
+
+        if (dialog) {
+            dialog.textContent = ANALYZING_TEXT;
+        }
+
+        const hint = document.createElement('div');
+        hint.className = 'assistant-hint';
+        hint.hidden = true;
+        hint.textContent = card.dataset.hint || 'ヒントは準備中です。';
+        card.insertBefore(hint, assistant);
+
+        image.addEventListener('click', () => toggleHint(card));
+        image.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleHint(card);
+            }
+        });
+    });
+
+    // 1秒ごとに経過時間をチェック
+    setInterval(() => cards.forEach(updateHintState), 1000);
+
+
+    /* ====================================== */
     /* 入力欄の状態を同期 */
     /* ====================================== */
 
@@ -288,6 +396,14 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.toggle('is-active', isActive);
             button.setAttribute('aria-pressed', String(isActive));
         });
+
+        // ヒントの2分タイマーを開始(初回のみ記録)
+        const activeCard = cards.find((card) => Number(card.dataset.index) === index);
+
+        startHintTimer(index);
+        if (activeCard) {
+            updateHintState(activeCard);
+        }
 
         syncInputState();
 

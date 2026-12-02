@@ -326,6 +326,48 @@ body.quiz-body::before {
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
 }
 
+/* 解析完了後:AI画像をクリック可能にする */
+.assistant.is-ready img {
+    pointer-events: auto;
+    cursor: pointer;
+    animation: assistant-pulse 1.6s ease-in-out infinite;
+}
+
+.assistant.is-ready img:focus-visible {
+    outline: 2px solid #ff7b7b;
+    outline-offset: 3px;
+}
+
+@keyframes assistant-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+/* ヒント表示欄 */
+.assistant-hint {
+    width: min(100%, 560px);
+    margin: 14px auto 0;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 120, 120, 0.6);
+    border-radius: 12px;
+    color: #1b1b1b;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.assistant-hint[hidden] {
+    display: none;
+}
+
 .desktop-icons {
     position: fixed;
     top: 18px;
@@ -703,12 +745,13 @@ body.is-leaving::before {
     }
 }
 
-/* 動きを減らす設定の環境では、揺れ・明滅を止める */
+/* 動きを減らす設定の環境では、揺れ・明滅・脈動を止める */
 @media (prefers-reduced-motion: reduce) {
 
     body.is-leaving .question-stage,
     body.is-leaving .desktop-icons,
-    body.is-leaving::before {
+    body.is-leaving::before,
+    .assistant.is-ready img {
         animation: none;
     }
 }
