@@ -1,4 +1,4 @@
-// script.css
+// script.js
 const japanTime = document.querySelector('#japan-time');
 const mailNotification = document.querySelector('#mail-notification');
 const mailTime = document.querySelector('#mail-window .mail-time');
@@ -23,15 +23,40 @@ function updateJapanTime() {
 updateJapanTime();
 setInterval(updateJapanTime, 60000);
 
-if (mailNotification) {
-	setTimeout(() => {
-		const notificationTime = new Date();
-		mailNotification.classList.add('is-visible');
 
-		if (mailTime) {
-			mailTime.textContent = formatJapanTime(notificationTime);
-		}
-	}, 180000);
+/* -------------------------------------- */
+/* メール通知の表示 */
+/* -------------------------------------- */
+
+let mailNotificationTimer = null;
+let isMailNotified = false;
+
+function showMailNotification() {
+	// 2回目以降は何もしない(3分タイマーとの二重表示も防ぐ)
+	if (!mailNotification || isMailNotified) {
+		return;
+	}
+
+	isMailNotified = true;
+	clearTimeout(mailNotificationTimer);
+
+	mailNotification.classList.add('is-visible');
+
+	if (mailTime) {
+		mailTime.textContent = formatJapanTime(new Date());
+	}
+}
+
+// 通常は3分後に自動で届く
+if (mailNotification) {
+	mailNotificationTimer = setTimeout(showMailNotification, 180000);
+}
+
+// 裏コマンド:デスクトップのメールアイコンをクリックすると即届く
+const desktopMailIcon = document.querySelector('.desktopIcon-low.mail-icon');
+
+if (desktopMailIcon) {
+	desktopMailIcon.addEventListener('click', showMailNotification);
 }
 
 
@@ -200,7 +225,7 @@ downloadBtn.addEventListener('click', () => {
 
 
 	/* -------------------------------------- */
-	/* 10秒後にウイルス検出 */
+	/* 6秒後にウイルス検出 */
 	/* -------------------------------------- */
 
 	setTimeout(() => {
