@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        dialog.textContent = `解析結果：${ANALYSIS_RESULTS[Number(card.dataset.index)]}`;
+        dialog.textContent = `解析結果：${ANALYSIS_RESULTS[Number(card.dataset.index)]} が検出されました`;
         assistant.setAttribute('aria-hidden', 'false');
     }
 
