@@ -72,7 +72,7 @@ body::before {
     content:
         "MIRAI LIFE / EMPLOYEE TERMINAL\A"
         "SECURITY\A"
-        "ORIENTATION";
+        "CORPORATION";
 
     white-space: pre;
 
@@ -101,8 +101,7 @@ body::before {
 }
 
 body::after {
-    content:
-        "新入社員セキュリティ研修へようこそ    |    SECURITY TRAINING / PROTECTION";
+    
 
     position: absolute;
 

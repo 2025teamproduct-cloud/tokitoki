@@ -101,7 +101,7 @@ body::before {
     content:
         "MIRAI LIFE / EMPLOYEE TERMINAL\A"
         "SECURITY\A"
-        "ORIENTATION";
+        "CORPORATION";
 }
 
 .background-title-replacement,
@@ -136,9 +136,7 @@ body.has-shaken .background-title-replacement {
 }
 
 body::after {
-    content:
-        "新入社員セキュリティ研修へようこそ    |    SECURITY TRAINING / PROTECTION";
-
+    
     position: absolute;
 
     left: 50%;
