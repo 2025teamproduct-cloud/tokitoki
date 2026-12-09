@@ -7,6 +7,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const ANALYZING_TEXT = 'AIが問題を解析しています';
     const HINT_READY_TEXT = '解析が完了しました。ヒントを表示します。';
 
+    // 問題index → 正解後にAIが表示する数値(自由に変更してください)
+    const ANALYSIS_RESULTS = {
+        0: 1, // 問題01
+        1: 1, // 問題02
+        2: 1, // 問題03
+        3: 1, // 問題04
+        4: 1, // 問題05
+        5: 1, // 問題06
+    };
+
     const cards = Array.from(document.querySelectorAll('.question-card'));
     const folderButtons = Array.from(document.querySelectorAll('.folder-item'));
     const stage = document.querySelector('.question-stage');
@@ -252,6 +262,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // 正解した問題のAIのセリフを「解析結果：n」にする
+    function showAnalysisResult(card) {
+        const assistant = card.querySelector('.assistant');
+        const dialog = assistant?.querySelector('.assistant-dialog');
+
+        if (!dialog) {
+            return;
+        }
+
+        dialog.textContent = `解析結果：${ANALYSIS_RESULTS[Number(card.dataset.index)]}`;
+        assistant.setAttribute('aria-hidden', 'false');
+    }
+
 
     /* ====================================== */
     /* AIヒント(2分後に解放 → 画像クリックで表示) */
@@ -308,7 +331,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const dialog = assistant.querySelector('.assistant-dialog');
         const image = assistant.querySelector('img');
 
-        if (dialog) {
+        // 正解済みの場合は「解析結果：n」を上書きしない
+        if (dialog && !card.classList.contains('is-solved')) {
             dialog.textContent = HINT_READY_TEXT;
         }
 
@@ -455,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (correct) {
             showAnswerFeed(card);
+            showAnalysisResult(card);
         }
 
         // 回答済みにする
@@ -528,6 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (saved.correct) {
                     card.classList.add('is-solved');
                     showAnswerFeed(card);
+                    showAnalysisResult(card);
                 }
             }
         });
