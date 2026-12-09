@@ -9,12 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 問題index → 正解後にAIが表示する数値(自由に変更してください)
     const ANALYSIS_RESULTS = {
-        0: 2, // 問題01
-        1: 6, // 問題02
-        2: 8, // 問題03
-        3: 3, // 問題04
-        4: 5, // 問題05
-        5: 4, // 問題06
+        0: 'よ', // 問題01
+        1: 'ん', // 問題02
+        2: 'ま', // 問題03
+        3: 'る', // 問題04
+        4: 'さ', // 問題05
+        5: 'ん', // 問題06
     };
 
     const cards = Array.from(document.querySelectorAll('.question-card'));
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ====================================== */
 
     const FINAL_QUESTION_INDEX = 5;          // 問題06(index 5)
-    const FINAL_CODE = '268354';             // ← 仮の答え(半角数字111111)。確定したら変更
+    const FINAL_CODE = '403';             // ← 仮の答え(半角数字111111)。確定したら変更
     const FINAL_NEXT_PAGE = 'securiti.html'; // 正解後の遷移先
     const SUPPORT_AI_DELAY = 800;            // 問題07正解からAI表示までの待ち時間(ms)
     const FINAL_CORRECT_PAUSE = 600;         // 「正解」表示から演出開始までの待ち時間(ms)
@@ -180,8 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function submitFinal() {
         const value = finalInput.value;
 
-        if (value.length !== 6) {
-            showFinalMessage('6桁の数字を入力してください', false);
+        if (value.length !== 3) {
+            showFinalMessage('数字を入力してください', false);
             return;
         }
 
